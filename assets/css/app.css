@@ -1,0 +1,134 @@
+/* =====================================================================
+   app.css — Estilos propios de ClientesApp
+   ===================================================================== */
+
+/* ----- Variables ----- */
+:root {
+  --primary:   #0d6efd;
+  --sidebar-w: 240px;
+}
+
+/* ----- Layout general ----- */
+html, body {
+  height: 100%;
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-color: #f8f9fa;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.container-fluid {
+  flex: 1;
+}
+
+/* ----- Navbar ----- */
+.navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: .5px;
+}
+
+/* ----- Cards de dashboard ----- */
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  transition: transform .2s, box-shadow .2s;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.stat-card .stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+/* ----- Tabla de clientes ----- */
+.table-clientes thead th {
+  background-color: #e9ecef;
+  font-weight: 600;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.table-clientes tbody tr {
+  transition: background-color .15s;
+}
+.table-clientes tbody tr:hover {
+  background-color: #f0f4ff;
+}
+
+/* ----- Badges de estado ----- */
+.badge-activo   { background-color: #198754; }
+.badge-inactivo { background-color: #6c757d; }
+
+/* ----- Formularios ----- */
+.form-label { font-weight: 500; }
+.form-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+}
+
+/* ----- Paginación ----- */
+.pagination .page-link {
+  border-radius: 8px !important;
+  margin: 0 2px;
+}
+
+/* ----- Auth pages ----- */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.2);
+}
+.auth-card .card-header {
+  border-radius: 16px 16px 0 0;
+  background: transparent;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* ----- Botones de acción en tabla ----- */
+.btn-action {
+  padding: .2rem .45rem;
+  font-size: .8rem;
+}
+
+/* ----- Spinner overlay ----- */
+#loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,.65);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+#loading-overlay.active { display: flex; }
+
+/* ----- Responsive fixes ----- */
+@media (max-width: 576px) {
+  .table-clientes td, .table-clientes th {
+    font-size: .8rem;
+  }
+  .btn-action { font-size: .75rem; }
+  h1.page-title { font-size: 1.3rem; }
+}
