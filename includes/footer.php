@@ -1,21 +1,14 @@
-<?php
-/**
- * footer.php — Pie de página HTML común
- */
-?>
-</div><!-- /container-fluid -->
+<?php ?>
+</div>
 
-<footer class="footer mt-auto py-3 bg-light border-top">
-  <div class="container-fluid px-4">
-    <span class="text-muted small">
-      <?= APP_NAME ?> v<?= APP_VERSION ?> &copy; <?= date('Y') ?>
-    </span>
+<footer class="mt-auto">
+  <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
+    <span><?= APP_NAME ?> &copy; <?= date('Y') ?></span>
+    <span>v<?= APP_VERSION ?></span>
   </div>
 </footer>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<!-- App JS -->
 <script src="<?= APP_URL ?>/assets/js/app.js"></script>
 </body>
 </html>
