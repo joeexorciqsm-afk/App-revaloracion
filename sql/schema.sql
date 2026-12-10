@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `nombre`          VARCHAR(100)     NOT NULL,
   `email`           VARCHAR(150)     NOT NULL UNIQUE,
   `password_hash`   VARCHAR(255)     NOT NULL,
-  `rol`             ENUM('admin','usuario') NOT NULL DEFAULT 'usuario',
+  `rol`             ENUM('admin') NOT NULL DEFAULT 'admin',
   `token_reset`     VARCHAR(64)      NULL DEFAULT NULL,
   `token_expira`    DATETIME         NULL DEFAULT NULL,
   `fecha_registro`  DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,

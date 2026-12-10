@@ -1,8 +1,4 @@
 <?php
-/**
- * auth/usuarios.php — Gestión de usuarios (solo Admin)
- */
-
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/session.php';
@@ -15,10 +11,8 @@ if (!isAdmin()) {
     redirect(APP_URL . '/index.php');
 }
 
-$db      = Database::getInstance();
-$errores = [];
+$db = Database::getInstance();
 
-// ----- Acciones POST -----
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
     $accion = $_POST['accion'] ?? '';
@@ -35,15 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect(APP_URL . '/auth/usuarios.php');
     }
 
-    if ($accion === 'cambiar_rol') {
-        $uid  = (int) ($_POST['uid'] ?? 0);
-        $rol  = in_array($_POST['rol'] ?? '', ['admin','usuario']) ? $_POST['rol'] : 'usuario';
+    if ($accion === 'eliminar') {
+        $uid = (int) ($_POST['uid'] ?? 0);
         if ($uid !== currentUserId() && $uid > 0) {
-            $db->prepare('UPDATE usuarios SET rol = :rol WHERE id = :id')
-               ->execute([':rol' => $rol, ':id' => $uid]);
-            setFlash('success', 'Rol actualizado.');
+            $db->prepare('DELETE FROM usuarios WHERE id = :id')->execute([':id' => $uid]);
+            setFlash('success', 'Usuario eliminado.');
         } else {
-            setFlash('warning', 'No puedes cambiar tu propio rol.');
+            setFlash('warning', 'No puedes eliminar tu propia cuenta.');
         }
         redirect(APP_URL . '/auth/usuarios.php');
     }
@@ -53,29 +45,30 @@ $usuarios = $db->query(
     'SELECT id, nombre, email, rol, activo, fecha_registro FROM usuarios ORDER BY fecha_registro DESC'
 )->fetchAll();
 
-$pageTitle = 'Gestión de Usuarios';
+$pageTitle = 'Usuarios';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex align-items-center mb-4">
-  <i class="bi bi-shield-lock text-primary fs-2 me-3"></i>
+<div class="d-flex align-items-center justify-content-between mb-4">
   <div>
-    <h1 class="h3 mb-0 page-title">Usuarios</h1>
-    <p class="text-muted mb-0 small">Gestión de acceso (solo administradores)</p>
+    <h1 class="page-title mb-0">Usuarios</h1>
+    <p class="text-muted mb-0" style="font-size:.8rem;">Solo administradores</p>
   </div>
+  <a href="<?= APP_URL ?>/auth/registro.php" class="btn btn-primary">
+    <i class="bi bi-plus me-1"></i>Nuevo usuario
+  </a>
 </div>
 
 <?php showFlash(); ?>
 
-<div class="card border-0 shadow-sm">
+<div class="card">
   <div class="table-responsive">
-    <table class="table table-hover table-clientes mb-0">
+    <table class="table mb-0">
       <thead>
         <tr>
           <th>#</th>
           <th>Nombre</th>
           <th>Email</th>
-          <th>Rol</th>
           <th>Estado</th>
           <th>Registrado</th>
           <th class="text-center">Acciones</th>
@@ -84,52 +77,46 @@ require_once __DIR__ . '/../includes/header.php';
       <tbody>
         <?php foreach ($usuarios as $u): ?>
         <tr>
-          <td><?= $u['id'] ?></td>
+          <td class="text-muted"><?= $u['id'] ?></td>
           <td class="fw-semibold">
             <?= h($u['nombre']) ?>
             <?php if ($u['id'] === currentUserId()): ?>
-              <span class="badge bg-info ms-1 small">Tú</span>
+              <span style="font-size:.7rem;background:var(--color-highlight);color:#fff;padding:.1rem .4rem;border-radius:3px;font-weight:600;margin-left:.3rem;">TÚ</span>
             <?php endif; ?>
           </td>
-          <td class="text-muted small"><?= h($u['email']) ?></td>
+          <td class="text-muted" style="font-size:.82rem;"><?= h($u['email']) ?></td>
           <td>
-            <span class="badge <?= $u['rol']==='admin' ? 'bg-warning text-dark':'bg-secondary' ?>">
-              <?= ucfirst(h($u['rol'])) ?>
-            </span>
-          </td>
-          <td>
-            <span class="badge <?= $u['activo'] ? 'bg-success':'bg-danger' ?>">
+            <span class="<?= $u['activo'] ? 'badge-activo' : 'badge-inactivo' ?>">
               <?= $u['activo'] ? 'Activo' : 'Inactivo' ?>
             </span>
           </td>
-          <td class="text-muted small"><?= fechaLegible($u['fecha_registro']) ?></td>
+          <td class="text-muted" style="font-size:.8rem;"><?= fechaLegible($u['fecha_registro']) ?></td>
           <td class="text-center">
             <?php if ($u['id'] !== currentUserId()): ?>
             <div class="d-flex gap-1 justify-content-center">
-              <!-- Toggle activo -->
               <form method="POST" action="" class="d-inline">
                 <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
                 <input type="hidden" name="accion" value="toggle_activo">
                 <input type="hidden" name="uid" value="<?= $u['id'] ?>">
-                <button type="submit" class="btn btn-sm <?= $u['activo'] ? 'btn-outline-danger':'btn-outline-success' ?> btn-action">
-                  <i class="bi bi-<?= $u['activo'] ? 'x-circle':'check-circle' ?>"></i>
+                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                        style="<?= $u['activo'] ? 'color:var(--color-danger);' : 'color:var(--color-success);' ?>"
+                        title="<?= $u['activo'] ? 'Desactivar' : 'Activar' ?>">
+                  <i class="bi bi-<?= $u['activo'] ? 'x-circle' : 'check-circle' ?>"></i>
                 </button>
               </form>
-              <!-- Cambiar rol -->
               <form method="POST" action="" class="d-inline">
                 <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
-                <input type="hidden" name="accion" value="cambiar_rol">
+                <input type="hidden" name="accion" value="eliminar">
                 <input type="hidden" name="uid" value="<?= $u['id'] ?>">
-                <input type="hidden" name="rol" value="<?= $u['rol']==='admin' ? 'usuario':'admin' ?>">
-                <button type="submit" class="btn btn-sm btn-outline-warning btn-action"
-                        data-bs-toggle="tooltip"
-                        title="Cambiar a <?= $u['rol']==='admin' ? 'usuario':'admin' ?>">
-                  <i class="bi bi-arrow-left-right"></i>
+                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                        style="color:var(--color-danger);"
+                        data-confirm="¿Eliminar al usuario <?= h($u['nombre']) ?>?">
+                  <i class="bi bi-trash"></i>
                 </button>
               </form>
             </div>
             <?php else: ?>
-              <span class="text-muted small">—</span>
+              <span class="text-muted">—</span>
             <?php endif; ?>
           </td>
         </tr>
